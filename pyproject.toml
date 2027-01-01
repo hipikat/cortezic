@@ -1,0 +1,52 @@
+[project]
+name = "cortez"
+requires-python = ">=3.11"
+dynamic = ["version"]
+dependencies = [
+    "textual>=8.2.8",
+]
+
+[build-system]
+requires = ["maturin>=1.0,<2"]
+build-backend = "maturin"
+
+[tool.maturin]
+bindings = "bin"
+python-source = "src"
+module-name = "cortez_tui"
+
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "Cargo.toml" },
+    { file = "Cargo.lock" },
+    { file = "src/**/*.rs" },
+    { file = "src/**/*.py" },
+]
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+cortez-core = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "ty>=1.1.0",
+]
+
+[tool.ruff]
+target-version = "py315"
+
+[tool.ruff.per-file-target-version]
+"src/cortez_tui/**/*.py" = "py311"
+
+[tool.ty.environment]
+python-version = "3.15"
+
+[tool.pytest]
+addopts = ["-p", "gilguard"]
+testpaths = ["tests"]

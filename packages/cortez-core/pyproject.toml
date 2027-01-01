@@ -1,0 +1,17 @@
+[project]
+name = "cortez-core"
+version = "0.1.0"
+requires-python = ">=3.15"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "cortez"
+
+[dependency-groups]
+dev = [
+    "gilguard>=0.2.0",
+]

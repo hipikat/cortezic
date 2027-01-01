@@ -1,0 +1,75 @@
+# Reserve the manual stage for checks that do not rewrite files.
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-case-conflict
+        stages: [pre-commit, manual]
+      - id: check-executables-have-shebangs
+        stages: [pre-commit, manual]
+      - id: check-json
+        stages: [pre-commit, manual]
+      - id: check-merge-conflict
+        args: [--assume-in-merge]
+        stages: [pre-commit, manual]
+      - id: check-shebang-scripts-are-executable
+        stages: [pre-commit, manual]
+      - id: check-symlinks
+        stages: [pre-commit, manual]
+      - id: check-toml
+        stages: [pre-commit, manual]
+      - id: check-xml
+        stages: [pre-commit, manual]
+      - id: check-yaml
+        stages: [pre-commit, manual]
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+        stages: [pre-commit, manual]
+      - id: detect-private-key
+        stages: [pre-commit, manual]
+      - id: end-of-file-fixer
+        stages: [pre-commit]
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+        stages: [pre-commit]
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: Ruff lint
+        entry: uv run --locked --all-packages ruff check --fix
+        language: unsupported
+        types_or: [python, pyi]
+        require_serial: true
+      - id: ruff-format
+        name: Ruff format
+        entry: uv run --locked --all-packages ruff format
+        language: unsupported
+        types_or: [python, pyi]
+        require_serial: true
+      - id: prettier
+        name: Prettier
+        entry: pnpm exec prettier --write --ignore-unknown
+        language: unsupported
+        types: [text]
+        require_serial: true
+      - id: prettier-check
+        name: Prettier check
+        entry: pnpm exec prettier --check --ignore-unknown
+        language: unsupported
+        types: [text]
+        require_serial: true
+        stages: [manual]
+      - id: rustfmt
+        name: Rust format
+        entry: cargo fmt --all
+        language: unsupported
+        types: [rust]
+        pass_filenames: false
+      - id: justfmt
+        name: Just format
+        entry: just --fmt --unstable
+        language: unsupported
+        files: ^justfile$
+        pass_filenames: false
