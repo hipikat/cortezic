@@ -5,6 +5,7 @@ import select
 import shutil
 import subprocess
 import time
+from importlib.metadata import version
 from pathlib import Path
 
 import pytest
@@ -72,19 +73,47 @@ def test_status_requires_read_write_and_search(
         directory.chmod(0o700)
 
 
-@pytest.mark.parametrize("args", [("stats",), ("status", "extra")])
+@pytest.mark.parametrize(
+    "args",
+    [("stats",), ("status", "extra"), ("--unknown",), ("status", "--unknown")],
+)
 def test_invalid_arguments_never_open_the_ui(
     binary: Path, args: tuple[str, ...]
 ) -> None:
     result = run(binary, *args)
     assert result.returncode == 64
-    assert "status" in result.stderr
+    assert "Usage:" in result.stderr
+    assert result.stdout == ""
+    assert not (binary.parent / ".cortez").exists()
 
 
-def test_help_works_without_python(binary: Path) -> None:
-    result = run(binary, "--help")
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("-h",),
+        ("--help",),
+        ("help",),
+        ("status", "-h"),
+        ("status", "--help"),
+        ("help", "status"),
+    ],
+)
+def test_help_works_without_python(binary: Path, args: tuple[str, ...]) -> None:
+    result = run(binary, *args)
     assert result.returncode == 0
+    assert "Usage:" in result.stdout
     assert "status" in result.stdout
+    assert result.stderr == ""
+    assert not (binary.parent / ".cortez").exists()
+
+
+@pytest.mark.parametrize("arg", ["-V", "--version"])
+def test_version_works_without_python(binary: Path, arg: str) -> None:
+    result = run(binary, arg)
+    assert result.returncode == 0
+    assert result.stdout == f"cortez {version('cortez')}\n"
+    assert result.stderr == ""
+    assert not (binary.parent / ".cortez").exists()
 
 
 def test_redirected_input_does_not_start_the_ui(binary: Path) -> None:

@@ -1,10 +1,24 @@
+use clap::{Parser, Subcommand};
 use std::env;
 use std::io::{self, ErrorKind, IsTerminal};
 use std::path::Path;
 use std::process::{Command, ExitCode};
 
-const USAGE: &str =
-    "Usage: cortez [status]\n\nOpen the terminal interface, or check .cortez with 'cortez status'.";
+#[derive(Parser)]
+#[command(
+    version,
+    about = "Open the terminal interface or check access to ~/.cortez"
+)]
+struct Cli {
+    #[command(subcommand)]
+    command: Option<Commands>,
+}
+
+#[derive(Subcommand)]
+enum Commands {
+    /// Check access to ~/.cortez without creating or changing it
+    Status,
+}
 
 // Reserve 1 for the ordinary negative answer. Use sysexits values for errors.
 const EX_USAGE: u8 = 64;
@@ -14,18 +28,21 @@ const EX_NOPERM: u8 = 77;
 const EX_CONFIG: u8 = 78;
 
 fn main() -> ExitCode {
-    let mut args = env::args_os().skip(1);
-    match (args.next(), args.next()) {
-        (None, None) => tui(),
-        (Some(arg), None) if arg == "status" => status(),
-        (Some(arg), None) if arg == "-h" || arg == "--help" => {
-            println!("{USAGE}");
-            ExitCode::SUCCESS
+    let cli = match Cli::try_parse() {
+        Ok(cli) => cli,
+        Err(error) => {
+            // Preserve sysexits for invalid arguments; help and version succeed.
+            let code = if error.use_stderr() { EX_USAGE } else { 0 };
+            if error.print().is_err() {
+                return EX_IOERR.into();
+            }
+            return code.into();
         }
-        _ => {
-            eprintln!("{USAGE}");
-            EX_USAGE.into()
-        }
+    };
+
+    match cli.command {
+        None => tui(),
+        Some(Commands::Status) => status(),
     }
 }
 
