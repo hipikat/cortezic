@@ -2,7 +2,7 @@
 name = "cortez"
 version = "0.1.0"
 edition = "2024"
-include = ["src/**", "pyproject.toml", "uv.lock"]
+include = ["src/**", "pyproject.toml", "uv.lock", "packages/cortez-core/src/cortez/profile.sql"]
 
 [target."cfg(unix)".dependencies]
 rustix = { version = "1.1.6", features = ["fs"] }
@@ -12,3 +12,4 @@ windows-sys = { version = "0.61.2", features = ["Win32_Storage_FileSystem"] }
 
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
+rusqlite = { version = "0.44", default-features = false, features = ["bundled"] }

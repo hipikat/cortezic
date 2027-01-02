@@ -89,12 +89,12 @@ check: check-precommit
 # Keep this checkout's .venv up to date.
 [group('workflow')]
 watch:
-    uvx watchfiles 'uv sync --all-packages' src Cargo.toml Cargo.lock pyproject.toml
+    uvx watchfiles 'uv sync --all-packages' src Cargo.toml Cargo.lock pyproject.toml packages/cortez-core/src/cortez/profile.sql
 
 # Install this checkout as a uv tool and refresh its native binary on save.
 [group('workflow')]
 watch-tool:
-    uvx watchfiles 'uv tool install --python {{ trim(read(".python-version")) }} --editable .' src Cargo.toml Cargo.lock pyproject.toml
+    uvx watchfiles 'uv tool install --python {{ trim(read(".python-version")) }} --editable .' src Cargo.toml Cargo.lock pyproject.toml packages/cortez-core/src/cortez/profile.sql
 
 # Format this Justfile with just's formatter.
 [group('workflow')]

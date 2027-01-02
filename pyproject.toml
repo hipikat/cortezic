@@ -20,6 +20,7 @@ cache-keys = [
     { file = "pyproject.toml" },
     { file = "Cargo.toml" },
     { file = "Cargo.lock" },
+    { file = "packages/cortez-core/src/cortez/profile.sql" },
     { file = "src/**/*.rs" },
     { file = "src/**/*.py" },
 ]
