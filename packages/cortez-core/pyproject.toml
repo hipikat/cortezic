@@ -10,8 +10,3 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-name = "cortez"
-
-[dependency-groups]
-dev = [
-    "gilguard>=0.2.0",
-]

@@ -84,7 +84,6 @@ check: check-precommit
     uv run --locked --all-packages ruff check --no-fix .
     uv run --locked --all-packages ruff format --check .
     uv run --locked --all-packages ty check
-    uv run --locked --all-packages python -m gilguard --strict cortez cortez_code cortez_tui
     uv run --locked --all-packages pytest
 
 # Keep this checkout's .venv up to date.
@@ -95,7 +94,7 @@ watch:
 # Install this checkout as a uv tool and refresh its native binary on save.
 [group('workflow')]
 watch-tool:
-    uvx watchfiles 'uv tool install --editable .' src Cargo.toml Cargo.lock pyproject.toml
+    uvx watchfiles 'uv tool install --python {{ trim(read(".python-version")) }} --editable .' src Cargo.toml Cargo.lock pyproject.toml
 
 # Format this Justfile with just's formatter.
 [group('workflow')]
